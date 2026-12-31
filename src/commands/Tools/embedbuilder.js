@@ -27,17 +27,17 @@ const MAX_FIELDS = 25;
 const IDLE_TIMEOUT = 900_000; 
 
 const COLOR_PRESETS = [
-    { label: 'Primary (Blue)',        value: '#336699', emoji: '' },
-    { label: 'Success (Green)',       value: '#57F287', emoji: '' },
-    { label: 'Error (Red)',           value: '#ED4245', emoji: '' },
-    { label: 'Warning (Yellow)',      value: '#FEE75C', emoji: '' },
-    { label: 'Info (Bright Blue)',    value: '#3498DB', emoji: '' },
-    { label: 'Blurple (Discord)',     value: '#5865F2', emoji: '' },
-    { label: 'Fuchsia',              value: '#EB459E', emoji: '' },
-    { label: 'Gold',                  value: '#F1C40F', emoji: '' },
-    { label: 'White',                 value: '#FFFFFF', emoji: '' },
-    { label: 'Dark',                  value: '#202225', emoji: '' },
-    { label: 'Custom Hex...',         value: '__custom__', emoji: '' },
+    { label: 'Primary (Blue)',        value: '#336699' },
+    { label: 'Success (Green)',       value: '#57F287' },
+    { label: 'Error (Red)',           value: '#ED4245' },
+    { label: 'Warning (Yellow)',      value: '#FEE75C' },
+    { label: 'Info (Bright Blue)',    value: '#3498DB' },
+    { label: 'Blurple (Discord)',     value: '#5865F2' },
+    { label: 'Fuchsia',              value: '#EB459E' },
+    { label: 'Gold',                  value: '#F1C40F' },
+    { label: 'White',                 value: '#FFFFFF' },
+    { label: 'Dark',                  value: '#202225' },
+    { label: 'Custom Hex...',         value: '__custom__' },
 ];
 
 function isValidUrl(str) {
@@ -263,7 +263,6 @@ async function handleSetColor(selectInteraction, rootInteraction, state) {
                 new StringSelectMenuOptionBuilder()
                     .setLabel(c.label)
                     .setValue(c.value)
-                    .setEmoji(c.emoji)
                     .setDescription(c.value !== '__custom__' ? c.value : 'Enter your own #RRGGBB value'),
             ),
         );
@@ -1068,10 +1067,13 @@ export default {
 
             await refreshDashboard(interaction, state);
 
+            // Only handle buttons on this dashboard, not on other builders the user has open.
+            const dashboard = await interaction.fetchReply();
+
             const collector = interaction.channel.createMessageComponentCollector({
                 componentType: ComponentType.Button,
                 filter: i =>
-                    i.user.id === interaction.user.id && i.customId.startsWith('eb_main_'),
+                    i.message.id === dashboard.id && i.user.id === interaction.user.id && i.customId.startsWith('eb_main_'),
                 time: IDLE_TIMEOUT,
             });
 
